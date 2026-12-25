@@ -13,8 +13,10 @@ vim.api.nvim_create_autocmd('FileType', {
     if not pcall(vim.treesitter.start, ev.buf) then
       return
     end
+    -- Treesitter indent rereads the whole file for every new line, so big files use Vim's
+    local bytes = vim.api.nvim_buf_get_offset(ev.buf, vim.api.nvim_buf_line_count(ev.buf))
     local lang = vim.treesitter.language.get_lang(ev.match)
-    if lang and vim.treesitter.query.get(lang, 'indents') then
+    if lang and bytes < 100 * 1024 and vim.treesitter.query.get(lang, 'indents') then
       vim.bo[ev.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
     end
   end,
