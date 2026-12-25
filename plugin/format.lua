@@ -30,9 +30,9 @@ local function prettier(buf, root)
   end
   -- Touch only the changed lines, so the cursor, marks and folds stay put
   local new = vim.split((res.stdout:gsub('\n$', '')), '\n')
-  local hunks = vim.text.diff(old, res.stdout, { result_type = 'indices' })
-  for _, hunk in vim.iter(hunks):rev():enumerate() do
-    local from, count, new_from, new_count = unpack(hunk)
+  local hunks = vim.text.diff(old, res.stdout, { result_type = 'indices' }) --[[@as integer[][] ]]
+  for i = #hunks, 1, -1 do
+    local from, count, new_from, new_count = unpack(hunks[i])
     local first = count == 0 and from or from - 1
     local lines = vim.list_slice(new, new_from, new_from + new_count - 1)
     vim.api.nvim_buf_set_lines(buf, first, first + count, true, lines)

@@ -21,7 +21,7 @@ gs.setup({
     map({ 'n', 'x' }, '<leader>grh', ':Gitsigns reset_hunk<cr>', 'reset hunk')
     map('n', '<leader>gsb', gs.stage_buffer, 'stage buffer')
     map('n', '<leader>grb', gs.reset_buffer, 'reset buffer')
-    map('n', '<leader>guh', gs.undo_stage_hunk, 'undo stage')
+    map('n', '<leader>guh', gs.stage_hunk, 'unstage hunk') -- on a staged hunk, staging toggles it off
     map('n', '<leader>gph', gs.preview_hunk, 'preview hunk')
     map('n', '<leader>gbl', function() gs.blame_line({ full = true }) end, 'blame line')
     map('n', '<leader>gdf', gs.diffthis, 'diff file')

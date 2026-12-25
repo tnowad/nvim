@@ -12,7 +12,8 @@ return {
         library[#library + 1] = plugin.path
       end
     end
-    client.config.settings.Lua = vim.tbl_deep_extend('force', client.config.settings.Lua or {}, {
+    local settings = client.config.settings --[[@as table<string, table>]]
+    settings.Lua = vim.tbl_deep_extend('force', settings.Lua or {}, {
       runtime = { version = 'LuaJIT', path = { 'lua/?.lua', 'lua/?/init.lua' } },
       workspace = { checkThirdParty = false, library = library },
     })
