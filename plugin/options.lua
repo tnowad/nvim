@@ -1,6 +1,6 @@
 local o = vim.o
 
-vim.cmd.colorscheme('catppuccin') -- bundled with Nvim
+vim.cmd.colorscheme('mono-colors')
 
 o.number = true
 o.relativenumber = true

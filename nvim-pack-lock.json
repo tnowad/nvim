@@ -12,6 +12,10 @@
       "rev": "7a253809d86cb404ca0d9047882fef8f5254350e",
       "src": "https://github.com/neovim/nvim-lspconfig"
     },
+    "nvim-mono-colors": {
+      "rev": "f749dea674bafa4d707fd62d27525c272b601784",
+      "src": "https://github.com/tnowad/nvim-mono-colors"
+    },
     "nvim-treesitter": {
       "rev": "e5761b293d91875585ff3d96b60fb9d7d778d30a",
       "src": "https://github.com/nvim-treesitter/nvim-treesitter"

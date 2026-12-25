@@ -27,4 +27,5 @@ vim.pack.add({
   'https://github.com/nvim-treesitter/nvim-treesitter', -- parsers and queries
   'https://github.com/nvim-mini/mini.nvim', -- pick, files, clue, icons
   'https://github.com/lewis6991/gitsigns.nvim',
+  'https://github.com/tnowad/nvim-mono-colors',
 })

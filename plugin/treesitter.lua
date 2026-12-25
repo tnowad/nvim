@@ -2,7 +2,7 @@
 -- c, lua, markdown, vim and friends ship with Nvim.
 local ts = require('nvim-treesitter')
 ts.install({
-  'astro', 'bash', 'c_sharp', 'css', 'dockerfile', 'fish', 'git_rebase', 'gitcommit', 'go',
+  'astro', 'bash', 'c_sharp', 'comment', 'css', 'diff', 'dockerfile', 'fish', 'git_rebase', 'gitcommit', 'go',
   'gomod', 'html', 'javascript', 'json', 'python', 'rust', 'sql', 'toml', 'tsx', 'typescript', 'yaml',
 })
 ts.update() -- finish rebuilds that were cut short by quitting after :packupdate

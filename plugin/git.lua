@@ -1,6 +1,7 @@
 local gs = require('gitsigns')
 
 gs.setup({
+  signs = { change = { text = '┆' } }, -- added and changed differ by shape, not only by grey
   on_attach = function(buf)
     local function map(mode, lhs, rhs, desc)
       vim.keymap.set(mode, lhs, rhs, { buf = buf, silent = true, desc = desc })
