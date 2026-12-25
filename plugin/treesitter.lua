@@ -1,0 +1,19 @@
+-- Needs the tree-sitter CLI (pacman -S tree-sitter-cli). No-op once installed.
+-- c, lua, markdown, vim and friends ship with Nvim.
+require('nvim-treesitter').install({
+  'astro', 'bash', 'c_sharp', 'css', 'dockerfile', 'fish', 'git_rebase', 'gitcommit', 'go',
+  'gomod', 'html', 'javascript', 'json', 'python', 'rust', 'sql', 'toml', 'tsx', 'typescript', 'yaml',
+})
+
+vim.api.nvim_create_autocmd('FileType', {
+  group = vim.api.nvim_create_augroup('my.treesitter', {}),
+  callback = function(ev)
+    if not pcall(vim.treesitter.start, ev.buf) then
+      return
+    end
+    local lang = vim.treesitter.language.get_lang(ev.match)
+    if lang and vim.treesitter.query.get(lang, 'indents') then
+      vim.bo[ev.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+    end
+  end,
+})
