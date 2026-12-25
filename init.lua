@@ -2,6 +2,7 @@
 -- after/lsp/ holds per-server overrides, so nothing here needs to require() them.
 vim.loader.enable()
 vim.g.mapleader = ' '
+vim.g.load_black = 1 -- skip Arch's python-black plugin, it doubles startup time
 
 -- New message/cmdline UI: no more "Press ENTER". See :h ui2
 require('vim._core.ui2').enable()

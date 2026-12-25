@@ -1,5 +1,5 @@
 -- Format on save, using what the project itself is set up for:
---   biome or prettier only where configured, otherwise the language's own formatter.
+--   biome, prettier or black only where configured, otherwise the language's own formatter.
 local group = vim.api.nvim_create_augroup('my.format', {})
 
 local prettier_ft = {
@@ -16,17 +16,23 @@ local function uses_prettier(name, dir)
   return vim.startswith(name, '.prettierrc') or vim.startswith(name, 'prettier.config.')
 end
 
-local function prettier(buf, root)
-  local bin = vim.fs.joinpath(root, 'node_modules/.bin/prettier')
-  bin = vim.fn.executable(bin) == 1 and bin or 'prettier'
+local function uses_black(name, dir)
+  return name == 'pyproject.toml'
+    and vim.fn.readblob(vim.fs.joinpath(dir, name)):find('[tool.black', 1, true) ~= nil
+end
+
+-- Pipe the buffer through a formatter, preferring the project's own copy in `bin_dir`
+local function pipe(buf, root, name, bin_dir, args)
+  local bin = vim.fs.joinpath(root, bin_dir, name)
+  bin = vim.fn.executable(bin) == 1 and bin or name
   if vim.fn.executable(bin) == 0 then
     return
   end
   local old = table.concat(vim.api.nvim_buf_get_lines(buf, 0, -1, true), '\n') .. '\n'
-  local cmd = { bin, '--stdin-filepath', vim.api.nvim_buf_get_name(buf) }
+  local cmd = vim.list_extend({ bin }, args)
   local res = vim.system(cmd, { stdin = old, text = true, cwd = root }):wait(5000)
   if res.code ~= 0 then
-    vim.notify('prettier: ' .. vim.trim(res.stderr or 'timed out'), vim.log.levels.WARN)
+    vim.notify(name .. ': ' .. vim.trim(res.stderr or 'timed out'), vim.log.levels.WARN)
     return
   end
   -- Touch only the changed lines, so the cursor, marks and folds stay put
@@ -53,8 +59,12 @@ vim.api.nvim_create_autocmd('BufWritePre', {
       return
     end
     local root = vim.list_contains(prettier_ft, ft) and vim.fs.root(ev.buf, uses_prettier)
+    local black_root = ft == 'python' and vim.fs.root(ev.buf, uses_black)
+    local file = vim.api.nvim_buf_get_name(ev.buf)
     if root then
-      prettier(ev.buf, root)
+      pipe(ev.buf, root, 'prettier', 'node_modules/.bin', { '--stdin-filepath', file })
+    elseif black_root then
+      pipe(ev.buf, black_root, 'black', '.venv/bin', { '--quiet', '--stdin-filename', file, '-' })
     elseif lsp_ft[ft] == 'jsonls' and vim.fs.root(ev.buf, biome_config) then
       return -- biome project without biome installed: jsonls would ignore its style
     elseif attached(lsp_ft[ft]) then

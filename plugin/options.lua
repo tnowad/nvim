@@ -21,7 +21,6 @@ o.shiftwidth = 2
 o.tabstop = 2
 
 o.clipboard = 'unnamedplus'
-o.writebackup = false
 o.swapfile = false
 o.undofile = true
 o.updatetime = 300
