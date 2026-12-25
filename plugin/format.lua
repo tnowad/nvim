@@ -7,6 +7,7 @@ local prettier_ft = {
   'typescript', 'typescriptreact', 'yaml',
 }
 local lsp_ft = { go = 'gopls', json = 'jsonls', jsonc = 'jsonls', rust = 'rust_analyzer' }
+local biome_config = { 'biome.json', 'biome.jsonc', '.biome.json', '.biome.jsonc' }
 
 local function uses_prettier(name, dir)
   if name == 'package.json' then
@@ -54,6 +55,8 @@ vim.api.nvim_create_autocmd('BufWritePre', {
     local root = vim.list_contains(prettier_ft, ft) and vim.fs.root(ev.buf, uses_prettier)
     if root then
       prettier(ev.buf, root)
+    elseif lsp_ft[ft] == 'jsonls' and vim.fs.root(ev.buf, biome_config) then
+      return -- biome project without biome installed: jsonls would ignore its style
     elseif attached(lsp_ft[ft]) then
       vim.lsp.buf.format({ bufnr = ev.buf, name = lsp_ft[ft] })
     end
