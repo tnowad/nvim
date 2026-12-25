@@ -27,7 +27,12 @@ local function files()
 end
 
 local function map(lhs, fn, desc)
-  vim.keymap.set('n', '<leader>' .. lhs, function() fn() end, { desc = desc })
+  vim.keymap.set('n', '<leader>' .. lhs, function()
+    local ok, err = pcall(fn)
+    if not ok then -- e.g. git pickers outside a repo: one line, not a stack trace
+      vim.notify(tostring(err):match('[^\n]*'), vim.log.levels.WARN)
+    end
+  end, { desc = desc })
 end
 
 map('ff', files, 'find files')

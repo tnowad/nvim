@@ -1,9 +1,11 @@
 -- Needs the tree-sitter CLI (pacman -S tree-sitter-cli). No-op once installed.
 -- c, lua, markdown, vim and friends ship with Nvim.
-require('nvim-treesitter').install({
+local ts = require('nvim-treesitter')
+ts.install({
   'astro', 'bash', 'c_sharp', 'css', 'dockerfile', 'fish', 'git_rebase', 'gitcommit', 'go',
   'gomod', 'html', 'javascript', 'json', 'python', 'rust', 'sql', 'toml', 'tsx', 'typescript', 'yaml',
 })
+ts.update() -- finish rebuilds that were cut short by quitting after :packupdate
 
 vim.api.nvim_create_autocmd('FileType', {
   group = vim.api.nvim_create_augroup('my.treesitter', {}),

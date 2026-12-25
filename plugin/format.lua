@@ -1,5 +1,5 @@
 -- Format on save, using what the project itself is set up for:
---   biome, prettier or black only where configured, otherwise the language's own formatter.
+--   biome, prettier, black or csharpier only where configured, otherwise the language's own formatter.
 local group = vim.api.nvim_create_augroup('my.format', {})
 
 local prettier_ft = {
@@ -21,10 +21,14 @@ local function uses_black(name, dir)
     and vim.fn.readblob(vim.fs.joinpath(dir, name)):find('[tool.black', 1, true) ~= nil
 end
 
--- Pipe the buffer through a formatter, preferring the project's own copy in `bin_dir`
+local function uses_csharpier(name)
+  return vim.startswith(name, '.csharpierrc')
+end
+
+-- Pipe the buffer through a formatter, preferring the nearest project copy in `bin_dir`
 local function pipe(buf, root, name, bin_dir, args)
-  local bin = vim.fs.joinpath(root, bin_dir, name)
-  bin = vim.fn.executable(bin) == 1 and bin or name
+  local dir = bin_dir and vim.fs.root(buf, vim.fs.joinpath(bin_dir, name)) -- the bin_dir itself
+  local bin = dir and vim.fs.joinpath(dir, name) or name
   if vim.fn.executable(bin) == 0 then
     return
   end
@@ -60,27 +64,18 @@ vim.api.nvim_create_autocmd('BufWritePre', {
     end
     local root = vim.list_contains(prettier_ft, ft) and vim.fs.root(ev.buf, uses_prettier)
     local black_root = ft == 'python' and vim.fs.root(ev.buf, uses_black)
+    local csharpier_root = ft == 'cs' and vim.fs.root(ev.buf, uses_csharpier)
     local file = vim.api.nvim_buf_get_name(ev.buf)
     if root then
       pipe(ev.buf, root, 'prettier', 'node_modules/.bin', { '--stdin-filepath', file })
     elseif black_root then
       pipe(ev.buf, black_root, 'black', '.venv/bin', { '--quiet', '--stdin-filename', file, '-' })
+    elseif csharpier_root then
+      pipe(ev.buf, csharpier_root, 'csharpier', nil, { 'format', '--stdin-path', file })
     elseif lsp_ft[ft] == 'jsonls' and vim.fs.root(ev.buf, biome_config) then
       return -- biome project without biome installed: jsonls would ignore its style
     elseif attached(lsp_ft[ft]) then
       vim.lsp.buf.format({ bufnr = ev.buf, name = lsp_ft[ft] })
-    end
-  end,
-})
-
--- csharpier rewrites the file on disk
-vim.api.nvim_create_autocmd('BufWritePost', {
-  group = group,
-  pattern = '*.cs',
-  callback = function(ev)
-    if vim.fn.executable('csharpier') == 1 then
-      vim.system({ 'csharpier', 'format', vim.api.nvim_buf_get_name(ev.buf) }):wait()
-      vim.cmd.checktime(ev.buf)
     end
   end,
 })

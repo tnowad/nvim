@@ -1,3 +1,4 @@
 # Used by the pickers and :grep, set in plugin/picker.lua
 --hidden
 --glob=!.git
+--glob=!.cache
